@@ -11,21 +11,28 @@ function App() {
   const [category, setCategory] = useState("");
   const [expenses, setExpenses] = useState([]);
 
+  const BASE_URL = "https://expense-backend-x8g4.onrender.com";
+
   // LOGIN
   const login = async () => {
-    const res = await fetch("http://localhost:5000/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
+    try {
+      const res = await fetch(`${BASE_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    if (data.message === "Login successful ✅") {
-      setIsLoggedIn(true);
+      if (data.message === "Login successful ✅") {
+        setIsLoggedIn(true);
+      }
+
+      setMessage(data.message);
+    } catch (error) {
+      console.log(error);
+      setMessage("Server error");
     }
-
-    setMessage(data.message);
   };
 
   // LOGOUT
@@ -39,7 +46,7 @@ function App() {
 
   // ADD EXPENSE
   const addExpense = async () => {
-    const res = await fetch("http://localhost:5000/api/auth/add-expense", {
+    const res = await fetch(`${BASE_URL}/api/auth/add-expense`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ amount, category })
@@ -51,7 +58,7 @@ function App() {
 
   // GET EXPENSES
   const loadExpenses = async () => {
-    const res = await fetch("http://localhost:5000/api/auth/expenses");
+    const res = await fetch(`${BASE_URL}/api/auth/expenses`);
     const data = await res.json();
     setExpenses(data || []);
   };
@@ -59,7 +66,7 @@ function App() {
   // DELETE
   const deleteExpense = async (index) => {
     const res = await fetch(
-      `http://localhost:5000/api/auth/expense/${index}`,
+      `${BASE_URL}/api/auth/expense/${index}`,
       { method: "DELETE" }
     );
 
@@ -69,15 +76,15 @@ function App() {
 
   // EDIT
   const editExpense = async (index) => {
-    const amount = prompt("New amount:");
-    const category = prompt("New category:");
+    const newAmount = prompt("New amount:");
+    const newCategory = prompt("New category:");
 
     const res = await fetch(
-      `http://localhost:5000/api/auth/expense/${index}`,
+      `${BASE_URL}/api/auth/expense/${index}`,
       {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount, category })
+        body: JSON.stringify({ amount: newAmount, category: newCategory })
       }
     );
 
@@ -93,6 +100,7 @@ function App() {
 
         <input
           placeholder="Email"
+          value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <br /><br />
@@ -100,6 +108,7 @@ function App() {
         <input
           type="password"
           placeholder="Password"
+          value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         <br /><br />
@@ -125,12 +134,14 @@ function App() {
 
       <input
         placeholder="Amount"
+        value={amount}
         onChange={(e) => setAmount(e.target.value)}
       />
       <br /><br />
 
       <input
         placeholder="Category"
+        value={category}
         onChange={(e) => setCategory(e.target.value)}
       />
       <br /><br />

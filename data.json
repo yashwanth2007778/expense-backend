@@ -1,0 +1,24 @@
+router.post("/login", (req, res) => {
+  const data = getData();
+
+  // 🔍 DEBUG: see what is inside data.json
+  console.log("===== LOGIN DEBUG =====");
+  console.log("Users in DB:", data.users);
+
+  const { email, password } = req.body;
+
+  console.log("Entered Email:", email);
+  console.log("Entered Password:", password);
+
+  const user = data.users.find(
+    u => u.email === email && u.password === password
+  );
+
+  if (!user) {
+    console.log("❌ User NOT found");
+    return res.json({ message: "Invalid credentials ❌" });
+  }
+
+  console.log("✅ User found:", user);
+  res.json({ message: "Login successful ✅" });
+});

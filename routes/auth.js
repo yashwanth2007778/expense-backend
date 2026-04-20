@@ -1,3 +1,12 @@
+const fs = require("fs");
+
+const getData = () => {
+  return JSON.parse(fs.readFileSync("data.json"));
+};
+
+const saveData = (data) => {
+  fs.writeFileSync("data.json", JSON.stringify(data, null, 2));
+};
 const express = require("express");
 const router = express.Router();
 
@@ -7,40 +16,39 @@ let expenses = [];
 
 // ===================== REGISTER =====================
 router.post("/register", (req, res) => {
+  const data = getData();
   const { email, password } = req.body;
 
   if (!email || !password) {
-    return res.status(400).json({ message: "All fields required ❌" });
+    return res.json({ message: "All fields required ❌" });
   }
 
-  const exists = users.find(u => u.email === email);
+  const exists = data.users.find(u => u.email === email);
   if (exists) {
-    return res.status(400).json({ message: "User already exists ❌" });
+    return res.json({ message: "User already exists ❌" });
   }
 
-  users.push({ email, password });
+  data.users.push({ email, password });
+  saveData(data);
 
-  res.json({
-    message: "User registered successfully ✅",
-    users
-  });
+  res.json({ message: "Registered successfully ✅" });
 });
 
 // ===================== LOGIN =====================
 router.post("/login", (req, res) => {
+  const data = getData();
   const { email, password } = req.body;
 
-  const user = users.find(
+  const user = data.users.find(
     u => u.email === email && u.password === password
   );
 
   if (!user) {
-    return res.status(401).json({ message: "Invalid credentials ❌" });
+    return res.json({ message: "Invalid credentials ❌" });
   }
 
   res.json({ message: "Login successful ✅" });
 });
-
 // ===================== ADD EXPENSE =====================
 router.post("/add-expense", (req, res) => {
   const { amount, category } = req.body;
